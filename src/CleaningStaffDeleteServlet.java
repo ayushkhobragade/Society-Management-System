@@ -39,16 +39,18 @@ public class CleaningStaffDeleteServlet extends HttpServlet {
             return;
         }
 
-        String sql = "DELETE FROM cleaning_staff WHERE staff_id = ?";
+        String sql = "UPDATE cleaning_staff " +
+                     "SET status = 'INACTIVE' " +
+                     "WHERE staff_id = ? AND status = 'ACTIVE'";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, Integer.parseInt(id));
 
-            int deleted = ps.executeUpdate();
+            int updated = ps.executeUpdate();
 
-            if (deleted > 0) {
+            if (updated > 0) {
                 response.sendRedirect(
                     request.getContextPath()
                     + "/CleaningStaffListServlet?deleted=success"
@@ -62,7 +64,7 @@ public class CleaningStaffDeleteServlet extends HttpServlet {
 
         } catch (Exception e) {
             throw new ServletException(
-                "Unable to delete cleaning staff record.", e
+                "Unable to deactivate cleaning staff.", e
             );
         }
     }

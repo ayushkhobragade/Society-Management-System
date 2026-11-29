@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Date;
 
 @WebServlet("/CleaningStaffEditServlet")
 public class CleaningStaffEditServlet extends HttpServlet {
@@ -35,33 +36,42 @@ public class CleaningStaffEditServlet extends HttpServlet {
             return;
         }
 
-        String sql = "SELECT * FROM cleaning_staff WHERE staff_id = ?";
+        try {
+            int staffId = Integer.parseInt(id);
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+            String sql = "SELECT * FROM cleaning_staff " +
+                         "WHERE staff_id = ? AND status = 'ACTIVE'";
 
-            ps.setInt(1, Integer.parseInt(id));
+            try (Connection con = DBConnection.getConnection();
+                 PreparedStatement ps = con.prepareStatement(sql)) {
 
-            try (ResultSet rs = ps.executeQuery()) {
+                ps.setInt(1, staffId);
 
-                if (rs.next()) {
-                    request.setAttribute("staffId", rs.getInt("staff_id"));
-                    request.setAttribute("staffName", rs.getString("staff_name"));
-                    request.setAttribute("phone", rs.getString("phone"));
-                    request.setAttribute("dutyTime", rs.getString("duty_time"));
-                    request.setAttribute("salary", rs.getBigDecimal("salary"));
-                    request.setAttribute("joiningDate", rs.getDate("joining_date"));
-                    request.setAttribute("status", rs.getString("status"));
+                try (ResultSet rs = ps.executeQuery()) {
 
-                    request.getRequestDispatcher(
-                            "/secretary/cleaning-staff-edit.jsp"
-                    ).forward(request, response);
+                    if (rs.next()) {
+                        request.setAttribute("staffId", rs.getInt("staff_id"));
+                        request.setAttribute("staffName", rs.getString("staff_name"));
+                        request.setAttribute("phone", rs.getString("phone"));
+                        request.setAttribute("dutyTime", rs.getString("duty_time"));
+                        request.setAttribute("salary", rs.getBigDecimal("salary"));
+                        request.setAttribute("joiningDate", rs.getDate("joining_date"));
+                        request.setAttribute("status", rs.getString("status"));
 
-                } else {
-                    response.sendRedirect(request.getContextPath()
-                            + "/CleaningStaffListServlet?error=notfound");
+                        request.getRequestDispatcher(
+                                "/secretary/cleaning-staff-edit.jsp"
+                        ).forward(request, response);
+
+                    } else {
+                        response.sendRedirect(request.getContextPath()
+                                + "/CleaningStaffListServlet?error=notfound");
+                    }
                 }
             }
+
+        } catch (NumberFormatException e) {
+            response.sendRedirect(request.getContextPath()
+                    + "/CleaningStaffListServlet?error=invalid");
 
         } catch (Exception e) {
             throw new ServletException("Unable to load staff details.", e);
@@ -86,12 +96,12 @@ public class CleaningStaffEditServlet extends HttpServlet {
         String phone = request.getParameter("phone");
         String duty = request.getParameter("duty_time");
         String salaryText = request.getParameter("salary");
-        String date = request.getParameter("joining_date");
+        String dateText = request.getParameter("joining_date");
         String status = request.getParameter("status");
 
         if (id == null || !id.matches("\\d+") ||
             name == null || name.trim().isEmpty() ||
-            phone == null || !phone.matches("\\d{10,15}") ||
+            phone == null || !phone.trim().matches("[0-9]{10,15}") ||
             duty == null || duty.trim().isEmpty() ||
             status == null ||
             !(status.equals("ACTIVE") || status.equals("INACTIVE"))) {
@@ -102,19 +112,27 @@ public class CleaningStaffEditServlet extends HttpServlet {
         }
 
         try {
+            int staffId = Integer.parseInt(id);
+
             double salary = 0;
 
             if (salaryText != null && !salaryText.trim().isEmpty()) {
-                salary = Double.parseDouble(salaryText);
+                salary = Double.parseDouble(salaryText.trim());
 
                 if (!Double.isFinite(salary) || salary < 0) {
                     throw new IllegalArgumentException("Invalid salary");
                 }
             }
 
+            Date joiningDate = null;
+
+            if (dateText != null && !dateText.trim().isEmpty()) {
+                joiningDate = Date.valueOf(dateText.trim());
+            }
+
             String sql = "UPDATE cleaning_staff SET staff_name=?, phone=?, " +
                     "duty_time=?, salary=?, joining_date=?, status=? " +
-                    "WHERE staff_id=?";
+                    "WHERE staff_id=? AND status='ACTIVE'";
 
             try (Connection con = DBConnection.getConnection();
                  PreparedStatement ps = con.prepareStatement(sql)) {
@@ -124,14 +142,14 @@ public class CleaningStaffEditServlet extends HttpServlet {
                 ps.setString(3, duty.trim());
                 ps.setDouble(4, salary);
 
-                if (date == null || date.trim().isEmpty()) {
+                if (joiningDate == null) {
                     ps.setNull(5, java.sql.Types.DATE);
                 } else {
-                    ps.setDate(5, java.sql.Date.valueOf(date));
+                    ps.setDate(5, joiningDate);
                 }
 
                 ps.setString(6, status);
-                ps.setInt(7, Integer.parseInt(id));
+                ps.setInt(7, staffId);
 
                 int updated = ps.executeUpdate();
 
@@ -147,6 +165,7 @@ public class CleaningStaffEditServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
             response.sendRedirect(request.getContextPath()
                     + "/CleaningStaffListServlet?error=invalid");
+
         } catch (Exception e) {
             throw new ServletException("Unable to update staff details.", e);
         }

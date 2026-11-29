@@ -35,7 +35,9 @@ public class CleaningStaffListServlet extends HttpServlet {
 
         String sql = "SELECT staff_id, staff_name, phone, duty_time, " +
                      "salary, joining_date, status " +
-                     "FROM cleaning_staff ORDER BY staff_id DESC";
+                     "FROM cleaning_staff " +
+                     "WHERE status IN ('ACTIVE', 'INACTIVE') " +
+                     "ORDER BY staff_id DESC";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);

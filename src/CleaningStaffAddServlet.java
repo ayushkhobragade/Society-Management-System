@@ -34,7 +34,7 @@ public class CleaningStaffAddServlet extends HttpServlet {
         String joiningDate = request.getParameter("joining_date");
 
         if (name == null || name.trim().isEmpty() ||
-            phone == null || !phone.matches("[0-9]{10,15}") ||
+            phone == null || !phone.trim().matches("[0-9]{10,15}") ||
             dutyTime == null || dutyTime.trim().isEmpty()) {
 
             response.sendRedirect(request.getContextPath()
@@ -46,9 +46,9 @@ public class CleaningStaffAddServlet extends HttpServlet {
             double salary = 0;
 
             if (salaryText != null && !salaryText.trim().isEmpty()) {
-                salary = Double.parseDouble(salaryText);
+                salary = Double.parseDouble(salaryText.trim());
 
-                if (salary < 0) {
+                if (!Double.isFinite(salary) || salary < 0) {
                     throw new NumberFormatException();
                 }
             }
@@ -56,7 +56,7 @@ public class CleaningStaffAddServlet extends HttpServlet {
             Date date = null;
 
             if (joiningDate != null && !joiningDate.trim().isEmpty()) {
-                date = Date.valueOf(joiningDate);
+                date = Date.valueOf(joiningDate.trim());
             }
 
             String sql = "INSERT INTO cleaning_staff " +
