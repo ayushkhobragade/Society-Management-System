@@ -93,6 +93,7 @@
         <a href="../NoticeListServlet">📢 Notices</a>
         <a href="../SocietyReportsServlet">📊 Society Reports</a>
         <a href="../CleaningStaffListServlet">🧹 Cleaning Staff</a>
+        <a href="../SocietyInformationServlet">🏢 Society Information</a>
 
         <div class="sidebar-footer">
             <a href="../LogoutServlet">🚪 Logout</a>
@@ -173,6 +174,14 @@
                     <h3>Society Reports</h3>
                     <p>View Society Statistics and Reports</p>
                     <span class="card-link">Open Reports →</span>
+                </a>
+
+                <!-- Society Information -->
+                <a href="../SocietyInformationServlet" class="dashboard-card">
+                    <div class="card-icon icon-blue">🏢</div>
+                    <h3>Society Information</h3>
+                    <p>View and manage society details.</p>
+                    <span class="card-link">View Information →</span>
                 </a>
 
             </div>
